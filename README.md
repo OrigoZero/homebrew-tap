@@ -1,5 +1,7 @@
 # OrigoZero Homebrew tap
 
+[![tests](https://github.com/OrigoZero/homebrew-tap/actions/workflows/tests.yml/badge.svg)](https://github.com/OrigoZero/homebrew-tap/actions/workflows/tests.yml)
+
 Homebrew formulae for [Zero](https://origozero.ai), the game engine with Luau scripting and live multiplayer worlds on ZeroMind.
 
 ```sh
