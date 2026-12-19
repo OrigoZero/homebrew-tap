@@ -1,7 +1,5 @@
 # OrigoZero Homebrew tap
 
-[![tests](https://github.com/OrigoZero/homebrew-tap/actions/workflows/tests.yml/badge.svg)](https://github.com/OrigoZero/homebrew-tap/actions/workflows/tests.yml)
-
 Homebrew formulae for [Zero](https://origozero.ai), the game engine with Luau scripting and live multiplayer worlds on ZeroMind.
 
 ```sh
@@ -49,4 +47,6 @@ The engine, its caches and your login stay in `~/.config/zero` and the engine's 
 
 ## Tests
 
-`.github/workflows/tests.yml` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` on `macos-latest` (Apple silicon) and `ubuntu-24.04` on every change and every night, then installs the engine with `zero engine install` and checks it with `zero engine doctor` (Metal on macOS, CPU rendering on Linux).
+`./ci.sh [<branch>]` runs `brew style`, `brew audit --strict --online`, `brew install` and `brew test` over a branch of this repository, then installs the engine with `zero engine install` and checks it with `zero engine doctor`: on Linux in a container made for the run (CPU rendering), and with `--here` on a Mac's own Homebrew (Metal). Run it before merging a change; OrigoZero runs the Linux half over `main` every night.
+
+GitHub Actions is off in this repository. Every OrigoZero job runs on a machine of ours, never on a GitHub-hosted runner, and a runner of ours registered to a public repository would take a stranger's pull request once somebody approved its run. A fork's pull request is read, and brought onto a branch here when it is wanted.
