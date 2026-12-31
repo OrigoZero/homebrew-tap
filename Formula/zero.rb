@@ -1,15 +1,13 @@
 class Zero < Formula
   desc "Command-line client for the Zero game engine and ZeroMind worlds"
   homepage "https://origozero.ai"
-  url "https://registry.npmjs.org/@origozero/zeromind/-/zeromind-0.8.2.tgz"
-  sha256 "8cf128289fe81183c3b1dd10ec43635774920b9f3fcd3678a4c4ad6106b9a2e0"
+  url "https://github.com/OrigoZero/zeromind-plugin/releases/download/v0.9.18/zero-cli-0.9.18.tgz"
+  sha256 "3dae2910da68dfe48366d26eba5fb5081cdd34706078546048f9ecbf6eda874e"
   license "MIT"
 
   livecheck do
-    url "https://registry.npmjs.org/@origozero/zeromind/latest"
-    strategy :json do |json|
-      json["version"]
-    end
+    url :stable
+    strategy :github_latest
   end
 
   depends_on "node"
@@ -25,15 +23,14 @@ class Zero < Formula
     <<~EOS
       `brew install zero` (without the tap) installs a different tool.
       Start with:
-        zero login --no-browser
-        zero engine install
-        zero --help
-      The Zero engine (about 95 MB) downloads on first use into your home directory.
+        zero new "My Game"
+      It needs no account. The Zero engine (about 100 MB) downloads on first use
+      into your home directory; `zero update` moves it to the newest release.
     EOS
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/zero --version")
-    assert_match "zero login", shell_output("#{bin}/zero --help")
+    assert_match "zero new", shell_output("#{bin}/zero --help")
   end
 end
