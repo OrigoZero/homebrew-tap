@@ -23,11 +23,11 @@ set -euo pipefail
 TAP=origozero/tap
 IMAGE="${ZERO_CI_IMAGE:-ghcr.io/homebrew/ubuntu24.04:latest}"
 
-# How many colours a PNG holds, 8 bits a channel and not interlaced: the
-# engine's own pictures. Fails on a picture of one colour.
-several_colours()
+# Count the colours of a PNG (8 bits a channel, not interlaced: the engine's own
+# pictures), and fail on one with fewer than it should show.
+has_colours()
 {
-  python3 - "$1" <<'PYTHON'
+  python3 - "$1" "$2" <<'PYTHON'
 import struct, sys, zlib
 
 file = open(sys.argv[1], "rb").read()
@@ -65,7 +65,7 @@ for y in range(height):
     seen.update(bytes(row[x:x + min(channels, 3)]) for x in range(0, stride, channels))
     above = row
 print(f"{sys.argv[1]}: {width}x{height}, {len(seen)} colours")
-sys.exit(0 if len(seen) > 1 else "the picture is a single colour")
+sys.exit(0 if len(seen) >= int(sys.argv[2]) else f"a picture of at least {sys.argv[2]} colours was expected")
 PYTHON
 }
 
@@ -102,14 +102,15 @@ checks()
   zero new "Tap check" --offline ${rendering}
   zero run '
     entity.spawn("cube", { position = { 0, 1, 0 }, components = { Model = { model = "cube" } } })
-    local sun = entity.spawn("sun", { position = { 3, 6, 4 }, components = { Light = { kind = "directional", intensity = 3 } } })
-    sun:lookAt({ 0, 1, 0 })
-    local view = entity.spawn("view", { position = { 3, 3, 4 }, components = { Camera = {} } })
+    entity.spawn("sun", { components = { Light = { kind = "directional", direction = { -0.4, -1, -0.7 }, intensity = 1.5 } } })
+    local view = entity.spawn("view", { position = { 2, 2.5, 3 }, components = { Camera = {} } })
     view:lookAt({ 0, 1, 0 })
-    return "a lit cube and a camera"'
+    camera.setEditorOverride(view.id)
+    return "a lit cube, seen from the camera"'
   zero capture -o shot.png
   zero close
-  several_colours shot.png
+  # The dark behind the cube, and a shade of its own on each of three faces.
+  has_colours shot.png 4
 }
 
 here=false
@@ -130,5 +131,5 @@ else
     echo "error: podman or docker is needed" >&2; exit 1
   }
   "${engine}" run --rm --init --cpus 4 --memory 8g --pids-limit 4096 "${IMAGE}" \
-    bash -euo pipefail -c "TAP=${TAP}; $(declare -f several_colours checks); checks \"\$1\" --software-rendering" checks "${branch}"
+    bash -euo pipefail -c "TAP=${TAP}; $(declare -f has_colours checks); checks \"\$1\" --software-rendering" checks "${branch}"
 fi
