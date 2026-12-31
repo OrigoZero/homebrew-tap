@@ -1,8 +1,8 @@
 class Zero < Formula
   desc "Command-line client for the Zero game engine and ZeroMind worlds"
   homepage "https://origozero.ai"
-  url "https://github.com/OrigoZero/zeromind-plugin/releases/download/v0.9.18/zero-cli-0.9.18.tgz"
-  sha256 "3dae2910da68dfe48366d26eba5fb5081cdd34706078546048f9ecbf6eda874e"
+  url "https://github.com/OrigoZero/zeromind-plugin/releases/download/v0.9.19/zero-cli-0.9.19.tgz"
+  sha256 "fd013693c89e6369740f00911fa1e3c1d084bb6df7c6277aba332e5d68815afc"
   license "MIT"
 
   livecheck do
